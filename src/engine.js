@@ -264,7 +264,7 @@ export async function start(canvas,api){
  }
  const resizeStage=()=>{if(active){resize();draw(0)}}
  window.addEventListener('resize',resizeStage)
- theme(0,true);resize();draw(0)
+ theme(api.initial,true);resize();draw(0)
  if(shaderError)throw Error('The scene could not be compiled')
  if(studio){
    quality=1

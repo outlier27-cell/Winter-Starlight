@@ -1,7 +1,7 @@
 // Original instrumental recording. Short feedback sounds are damped glass resonances.
 export class Score{
   constructor(){
-    this.on=false;this.last=-10;this.media=new Audio('./assets/nocturne.mp3')
+    this.on=false;this.request=0;this.last=-10;this.media=new Audio('./assets/nocturne.mp3')
     this.media.preload='none';this.media.loop=true;this.media.playsInline=true
   }
   init(){
@@ -27,14 +27,20 @@ export class Score{
   }
   async enable(yes){
     if(!this.ctx)this.init()
-    const c=this.ctx
+    const c=this.ctx,id=++this.request
+    this.on=yes
     if(yes){
-      const playing=this.media.play()
-      await Promise.all([c.resume(),playing]);this.on=true
+      try{
+        await Promise.all([c.resume(),this.media.play()])
+      }catch(e){
+        if(this.request!==id)return
+        this.on=false;c.suspend();throw e
+      }
+      if(this.request!==id)return
       this.main.gain.setTargetAtTime(.83,c.currentTime,.15)
     }else{
       this.on=false;this.main.gain.setTargetAtTime(0,c.currentTime,.055)
-      setTimeout(()=>{if(!this.on){this.media.pause();c.suspend()}},270)
+      setTimeout(()=>{if(this.request===id&&!this.on){this.media.pause();c.suspend()}},270)
     }
   }
   play(what,x=0){

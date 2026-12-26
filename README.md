@@ -10,7 +10,8 @@
 - 轻点树顶金星观看光浪和烟花。触碰水晶球、雪花、金属球或枝头的灯，观察不同的光效。
 - 滚轮或双指缩放，双击放大的画面回到全景。
 - 点击月亮逐个切换五种夜色，或打开钻石图标直接选择。
-- 触碰画面唤出控制条。五个图标依次控制声音、主题、重播、保存画面和全屏。保存的 PNG 不含按钮。
+- 触碰画面唤出控制条。六个图标依次控制声音、主题、重播、保存画面、全屏和分享。保存的 PNG 不含按钮。
+- 分享按钮会保留选中的夜色。也可以直接打开 [香槟金](https://outlier27-cell.github.io/Winter-Starlight/?theme=champagne)、[冰雪银蓝](https://outlier27-cell.github.io/Winter-Starlight/?theme=frozen)、[玫瑰金](https://outlier27-cell.github.io/Winter-Starlight/?theme=rose)、[极光](https://outlier27-cell.github.io/Winter-Starlight/?theme=aurora) 或 [午夜钻石](https://outlier27-cell.github.io/Winter-Starlight/?theme=diamond)。
 - 使用方向键旋转，空格点星，M 切换主题，S 切换声音，+ 和 - 缩放，回车回到全景。按 Tab 定位按钮。
 - 开场可跳过。启用系统的减少动态效果偏好时，直接呈现全景。
 

@@ -3,6 +3,8 @@ const $=id=>document.getElementById(id),canvas=$('stage'),world=$('world')
 let engine,index=0,timeout,notifier,hint,first=true,isOpening=true
 const sound=new Score()
 const names=['Champagne Gold','Frozen Wonderland','Rose Gold Fantasy','Aurora Borealis','Midnight Diamond']
+const themes=['champagne','frozen','rose','aurora','diamond']
+index=Math.max(0,themes.indexOf(new URL(location.href).searchParams.get('theme')))
 const colors=[['#ffe3a7','#8a4417'],['#d7ffff','#2f7aa6'],['#ffd8c2','#a94d5b'],['#6effd9','#6038a7'],['#e6faff','#24356a']]
 const swatches=colors.map(([c,d],i)=>{
   const el=document.createElement('button')
@@ -42,7 +44,7 @@ function awake(){
 }
 function intro(yes){
   isOpening=yes
-  world.classList.toggle('intro',yes);$('skip').hidden=!yes;$('tools').inert=yes
+  world.classList.toggle('intro',yes);$('skip').hidden=!yes
   if(!yes){
     awake()
     if(first){
@@ -54,14 +56,18 @@ function intro(yes){
     }
   }else world.classList.remove('guided','awake')
 }
-async function toggleAudio(){
+function soundIcon(){
   const b=$('music')
+  label(b,sound.on?'关闭声音':'开启声音')
+  b.setAttribute('aria-pressed',String(sound.on))
+}
+async function toggleAudio(){
   try{
-    await sound.enable(!sound.on)
-    label(b,sound.on?'关闭声音':'开启声音')
-    b.setAttribute('aria-pressed',String(sound.on))
-    if(sound.on)sound.play('ice')
-  }catch{toast('请再次轻触开启声音')}
+    const yes=!sound.on,load=sound.enable(yes),n=sound.request
+    soundIcon()
+    await load
+    if(yes&&sound.on&&sound.request===n)sound.play('ice')
+  }catch{soundIcon();toast('请再次轻触开启声音')}
 }
 function save(blob){
   if(!blob){toast('浏览器未能保存画面');return}
@@ -71,7 +77,17 @@ function save(blob){
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   toast('已生成高清画面')
 }
-const api={status,sound,save,choose,next(){choose((index+1)%5)},intro}
+const api={status,sound,save,choose,initial:index,next(){choose((index+1)%5)},intro}
+$('share').onclick=async()=>{
+  const link=new URL(location.pathname,location.origin)
+  link.searchParams.set('theme',themes[index])
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+    try{await navigator.share({title:'Winter Starlight · '+names[index],url:link.href});return}
+    catch(err){if(err.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(link.href);toast('已复制当前夜色的链接')}
+  catch{window.prompt('复制当前夜色的链接',link.href)}
+}
 $('music').onclick=toggleAudio
 $('skip').onclick=()=>engine?.skip()
 $('replay').onclick=()=>{menu(false);engine?.replay()}
@@ -108,16 +124,23 @@ window.addEventListener('keydown',e=>{
  else return
  awake()
 })
-reflect(0)
+reflect(index)
 for(const b of document.querySelectorAll('#tools>button,#skip'))b.title=b.getAttribute('aria-label')
 function unveil(){$('prelude').style.opacity='0'}
 async function fallback(){
   if($('fallback'))return
   engine?.stop();canvas.hidden=true;canvas.style.display='none'
-  const mod=await import('./fallback.js');engine=await mod.start(world,api);unveil();intro(false)
+  const holder=document.createElement('div');holder.id='fallback';world.prepend(holder)
+  const mod=await import('./fallback.js');engine=await mod.start(holder,api)
+  if(index)engine.theme(index)
+  unveil();intro(false)
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true})
 try{
- const mod=await import('./engine.js')
- engine=await mod.start(canvas,api);unveil()
+ const context=canvas.getContext('webgl2',{alpha:false,powerPreference:'high-performance',antialias:false,stencil:false,preserveDrawingBuffer:['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).has('studio')})
+ if(!context)await fallback()
+ else{
+   const mod=await import('./engine.js')
+   engine=await mod.start(canvas,api);unveil()
+ }
 }catch(e){console.warn('Switching to the lightweight renderer.',e);await fallback()}
