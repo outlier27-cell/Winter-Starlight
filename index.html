@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061123">
+<title>Winter Starlight · 雪夜星光</title>
+<meta name="description" content="在冬夜的森林里，旋转一棵由星光凝成的圣诞树。点亮树顶的星，听一首雪中的夜曲。">
+<meta property="og:title" content="Winter Starlight">
+<meta property="og:description" content="Touch the star. Turn the tree. A winter nocturne in five skies.">
+<meta property="og:image" content="https://outlier27-cell.github.io/Winter-Starlight/assets/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./src/winter.css">
+<link rel="preload" as="image" href="./assets/woods.webp">
+<link rel="preload" as="image" crossorigin="anonymous" href="./assets/needles.webp">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three.core.min.js">
+</head>
+<body>
+<main id="world" aria-label="雪夜星光">
+  <div id="prelude"><i></i></div>
+  <canvas id="stage" tabindex="0" aria-label="可旋转的圣诞树。拖动旋转，滚轮或双指缩放，空格点星，M 换主题，方向键旋转，回车恢复全景。"></canvas>
+  <button id="skip" aria-label="跳过开场" hidden><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM18 5v14"/></svg></button>
+  <div id="hint" aria-live="polite"></div>
+  <div id="tools" role="group" aria-label="场景控制">
+    <div id="themes" hidden>
+      <div id="tone"></div>
+      <div id="swatches"></div>
+    </div>
+    <button aria-label="开启声音" aria-pressed="false" id="music"><svg viewBox="0 0 24 24"><path class="sound" d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/><path class="mute" d="m4 3 16 18"/></svg></button>
+    <button id="palette" aria-expanded="false" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="m3 9 4-5h10l4 5-9 12zM3 9h18M12 4 8 9l4 12 4-12z"/></svg></button>
+    <button id="replay" aria-label="重播开场"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6"/><path d="M12 9v4l3 1.5"/></svg></button>
+    <button id="capture" aria-label="保存高清画面"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button id="expand" aria-label="全屏欣赏"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+  </div>
+  <span id="announce" role="status"></span>
+</main>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
