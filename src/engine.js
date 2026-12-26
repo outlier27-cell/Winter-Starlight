@@ -18,12 +18,22 @@ async function maps(u){
    u[id].value=tex
  }))
 }
-export async function start(canvas,api){
+export async function start(canvas,api,context,copyFrame=false){
  const {u,select,update}=palette()
  u.gust={value:V()};u.wind={value:new T.Vector2()}
  const small=matchMedia('(pointer:coarse)').matches||innerWidth<580
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches&&!studio
- const rig=cameraRig(canvas,u,studio)
+ const rig=cameraRig(canvas,u,context)
+ // A WebKit compositor can present transparent frames despite a valid GL buffer.
+ // Copy the same GPU-rendered frame without changing the picking or export surface.
+ let display=null
+ if(copyFrame){
+   const mirror=document.createElement('canvas')
+   mirror.id='presented';mirror.setAttribute('aria-hidden','true')
+   canvas.after(mirror)
+   display=mirror.getContext('2d')
+   if(!display)mirror.remove()
+ }
  let shaderError=false
  rig.renderer.debug.onShaderError=(g,p,v,f)=>{shaderError=true;console.error(g.getProgramInfoLog(p),g.getShaderInfoLog(v),g.getShaderInfoLog(f))}
  await maps(u)
@@ -225,6 +235,13 @@ export async function start(canvas,api){
    project(fir.star.position,crown);project(V(0,.04,0),u.foot.value);project(V(0,4.09,0),u.pivot.value)
    fx.step(t,angle,quality)
    rig.draw(camera,solid,glass,lights,crown,quality)
+   if(display){
+     const target=display.canvas
+     if(target.width!==canvas.width||target.height!==canvas.height){
+       target.width=canvas.width;target.height=canvas.height
+     }
+     display.drawImage(canvas,0,0)
+   }
  }
  function capture(){
     const before=quality;quality=1

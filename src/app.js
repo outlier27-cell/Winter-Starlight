@@ -130,6 +130,7 @@ function unveil(){$('prelude').style.opacity='0'}
 async function fallback(){
   if($('fallback'))return
   engine?.stop();canvas.hidden=true;canvas.style.display='none'
+  $('presented')?.remove()
   const holder=document.createElement('div');holder.id='fallback';world.prepend(holder)
   const mod=await import('./fallback.js');engine=await mod.start(holder,api)
   if(index)engine.theme(index)
@@ -137,10 +138,16 @@ async function fallback(){
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true})
 try{
- const context=canvas.getContext('webgl2',{alpha:false,powerPreference:'high-performance',antialias:false,stencil:false,preserveDrawingBuffer:['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).has('studio')})
+ // Keep the latest complete frame for WebKit's compositing path.
+ const webkit=/AppleWebKit/i.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|Edg\//i.test(navigator.userAgent)
+ const recording=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).has('studio')
+ const context=canvas.getContext('webgl2',{alpha:false,powerPreference:'high-performance',antialias:false,stencil:false,preserveDrawingBuffer:webkit||recording})
  if(!context)await fallback()
  else{
+   const preload=document.createElement('link')
+   preload.rel='preload';preload.as='image';preload.crossOrigin='anonymous';preload.href='./assets/needles.webp'
+   document.head.append(preload)
    const mod=await import('./engine.js')
-   engine=await mod.start(canvas,api);unveil()
+   engine=await mod.start(canvas,api,context,webkit&&!recording);unveil()
  }
 }catch(e){console.warn('Switching to the lightweight renderer.',e);await fallback()}

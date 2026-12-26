@@ -58,8 +58,8 @@ void main(){
  tone+=.014*(hash(uv*screen+floor(clock*12.))-.5);
  gl_FragColor=vec4(tone,1.);
 }`
-export function cameraRig(canvas,u,studio){
- const renderer=new T.WebGLRenderer({canvas,alpha:false,powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:studio,stencil:false})
+export function cameraRig(canvas,u,context){
+ const renderer=new T.WebGLRenderer({canvas,context,alpha:false,powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:context.getContextAttributes().preserveDrawingBuffer,stencil:false})
  renderer.autoClear=false;renderer.setPixelRatio(1)
  const hdr=renderer.extensions.has('EXT_color_buffer_float')
  const type=hdr?T.HalfFloatType:T.UnsignedByteType
